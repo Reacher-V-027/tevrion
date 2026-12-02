@@ -5,4 +5,4 @@ package chain
 // same value, and it cannot be changed from the command line.
 // The value is a placeholder; it is tuned on the public test network
 // and fixed before the real launch.
-const InitialBits = 10
+const InitialBits = 6
