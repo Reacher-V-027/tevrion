@@ -3,8 +3,10 @@ package chain
 import "fmt"
 
 // MaturityDepth is the number of blocks a mining reward must wait
-// before it is credited and can be spent.
-const MaturityDepth = 100
+// before it is credited and can be spent. It is tied to MaxReorgDepth
+// plus one block of margin, so a reward is never credited while a
+// reorganisation could still remove the block that earned it.
+const MaturityDepth = MaxReorgDepth + 1
 
 // creditMatured pays the reward and the transaction fees of the block that
 // becomes mature when a block at newHeight is appended. The caller must
