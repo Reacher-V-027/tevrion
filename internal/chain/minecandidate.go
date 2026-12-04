@@ -47,8 +47,17 @@ func (c *Chain) PrepareBlock(miner string, txs []SignedTransaction, t int64) (Bl
 
 	valid := make([]SignedTransaction, 0, len(txs))
 	var included, rejected []int
+		totalBytes := 0
 	for i, stx := range txs {
 		if len(valid) >= MaxBlockTxs {
+			break
+		}
+				n := stx.SizeBytes()
+		if n > MaxTxBytes {
+			rejected = append(rejected, i)
+			continue
+		}
+		if totalBytes+n > MaxBlockBytes {
 			break
 		}
 		if err := c.ledger.TransferSigned(stx); err != nil {
@@ -58,6 +67,7 @@ func (c *Chain) PrepareBlock(miner string, txs []SignedTransaction, t int64) (Bl
 		valid = append(valid, stx)
 		included = append(included, i)
 	}
+			totalBytes += n
 	if err := c.creditMatured(tip.Height + 1); err != nil {
 		return Block{}, nil, nil, err
 	}
