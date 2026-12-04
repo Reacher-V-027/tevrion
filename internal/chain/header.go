@@ -17,6 +17,17 @@ func (c *Chain) checkHeader(b Block) error {
 	if len(b.Txs) > MaxBlockTxs {
 		return errors.New("block has too many transactions")
 	}
+		total := 0
+	for _, stx := range b.Txs {
+		n := stx.SizeBytes()
+		if n > MaxTxBytes {
+			return errors.New("transaction too large")
+		}
+		total += n
+		if total > MaxBlockBytes {
+			return errors.New("block too large")
+		}
+	}
 	if b.Miner != "" && !IsValidAddress(b.Miner) {
 		return errors.New("invalid miner address")
 	}
