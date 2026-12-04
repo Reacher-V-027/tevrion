@@ -65,9 +65,9 @@ func (c *Chain) PrepareBlock(miner string, txs []SignedTransaction, t int64) (Bl
 			continue
 		}
 		valid = append(valid, stx)
-		included = append(included, i)
+				included = append(included, i)
+		totalBytes += n
 	}
-			totalBytes += n
 	if err := c.creditMatured(tip.Height + 1); err != nil {
 		return Block{}, nil, nil, err
 	}
