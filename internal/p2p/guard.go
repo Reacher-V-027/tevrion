@@ -33,6 +33,7 @@ func (s *SyncNode) handle(conn net.Conn) {
 		if len(blocks) > MaxBlocksPerMsg {
 			blocks = blocks[:MaxBlocksPerMsg]
 		}
+		blocks = trimToBudget(blocks)
 		json.NewEncoder(conn).Encode(Response{Type: "blocks", Blocks: blocks})
 	case "new_block":
 		if req.Block == nil {
