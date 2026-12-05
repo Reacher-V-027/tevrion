@@ -13,10 +13,33 @@ type Transaction struct {
 	Nonce uint64
 }
 
+// Address types. The type is implied by the address length:
+// type 1 is 40 hex characters (ECDSA key), type 2 is 64 hex characters
+// (hybrid ECDSA + ML-DSA key).
+const (
+	AddrTypeLegacy = 1
+	AddrTypeHybrid = 2
+
+	addrLenLegacy = 40
+	addrLenHybrid = 64
+)
+
+// AddressType returns 1 or 2 for a well-sized address, 0 otherwise.
+func AddressType(addr string) int {
+	switch len(addr) {
+	case addrLenLegacy:
+		return AddrTypeLegacy
+	case addrLenHybrid:
+		return AddrTypeHybrid
+	}
+	return 0
+}
+
 // IsValidAddress reports whether s is a canonical address:
-// exactly 40 characters, digits and lowercase a-f only.
+// 40 characters (type 1) or 64 characters (type 2),
+// digits and lowercase a-f only.
 func IsValidAddress(s string) bool {
-	if len(s) != 40 {
+	if len(s) != addrLenLegacy && len(s) != addrLenHybrid {
 		return false
 	}
 	for i := 0; i < len(s); i++ {
