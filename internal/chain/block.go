@@ -12,10 +12,13 @@ import (
 )
 
 // Block groups transactions and links to the previous block by hash.
+// Version is the block format version required at its height (see
+// BlockVersionAt); it is part of the hashed data.
 // Bits is the required number of leading zero bits in the block hash
 // (the proof of work difficulty); Nonce is the number found by the miner.
 type Block struct {
 	Height   uint64
+	Version  uint64
 	Time     int64
 	PrevHash string
 	TxRoot   string
@@ -58,10 +61,11 @@ func MerkleRoot(txs []SignedTransaction) string {
 
 // ComputeHash hashes the block header.
 func (b Block) ComputeHash() string {
-	buf := []byte("tevrion-block-v1|")
-	var n [16]byte
-	binary.BigEndian.PutUint64(n[:8], b.Height)
-	binary.BigEndian.PutUint64(n[8:], uint64(b.Time))
+	buf := []byte("tevrion-block-v2|")
+	var n [24]byte
+	binary.BigEndian.PutUint64(n[:8], b.Version)
+	binary.BigEndian.PutUint64(n[8:16], b.Height)
+	binary.BigEndian.PutUint64(n[16:], uint64(b.Time))
 	buf = append(buf, n[:]...)
 	buf = append(buf, '|')
 	buf = append(buf, b.PrevHash...)
@@ -89,6 +93,7 @@ type Chain struct {
 func NewChain(genesisTime int64) *Chain {
 	g := Block{
 		Height:   0,
+		Version:  BlockVersionAt(0),
 		Time:     genesisTime,
 		PrevHash: strings.Repeat("0", 64),
 		TxRoot:   MerkleRoot(nil),
@@ -182,6 +187,7 @@ func (c *Chain) addBlock(miner string, txs []SignedTransaction, t int64) (Block,
 
 	b := Block{
 		Height:   tip.Height + 1,
+		Version:  BlockVersionAt(tip.Height + 1),
 		Time:     t,
 		PrevHash: tip.Hash,
 		TxRoot:   MerkleRoot(txs),
@@ -213,6 +219,9 @@ func (c *Chain) Verify() error {
 	for i, b := range c.blocks {
 		if b.Height != uint64(i) {
 			return fmt.Errorf("block %d: wrong height", i)
+		}
+		if b.Version != BlockVersionAt(b.Height) {
+			return fmt.Errorf("block %d: wrong block version", i)
 		}
 		if b.TxRoot != MerkleRoot(b.Txs) {
 			return fmt.Errorf("block %d: transactions do not match root", i)
