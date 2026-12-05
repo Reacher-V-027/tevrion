@@ -327,3 +327,24 @@ func (s *SyncNode) SyncFrom(addr string) (int, error) {
 		}
 	}
 }
+// maxReplyBytes is the estimated raw size budget of one blocks reply.
+// The JSON encoding is larger than the raw size, so this keeps a reply
+// well under maxMsgBytes.
+const maxReplyBytes = 4 << 20
+
+// trimToBudget keeps blocks from the start while the estimated size stays
+// within maxReplyBytes. It always keeps at least one block.
+func trimToBudget(blocks []chain.Block) []chain.Block {
+	total := 0
+	for i, b := range blocks {
+		n := 512
+		for _, stx := range b.Txs {
+			n += stx.SizeBytes()
+		}
+		total += n
+		if total > maxReplyBytes && i > 0 {
+			return blocks[:i]
+		}
+	}
+	return blocks
+}
