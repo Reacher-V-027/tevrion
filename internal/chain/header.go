@@ -17,7 +17,8 @@ func (c *Chain) checkHeader(b Block) error {
 	if len(b.Txs) > MaxBlockTxs {
 		return errors.New("block has too many transactions")
 	}
-		total := 0
+
+	total := 0
 	for _, stx := range b.Txs {
 		n := stx.SizeBytes()
 		if n > MaxTxBytes {
@@ -36,6 +37,9 @@ func (c *Chain) checkHeader(b Block) error {
 	}
 	if b.Bits != c.bitsFor(int(b.Height)) {
 		return errors.New("wrong difficulty")
+	}
+	if b.Version != BlockVersionAt(b.Height) {
+		return errors.New("wrong block version")
 	}
 	return nil
 }
