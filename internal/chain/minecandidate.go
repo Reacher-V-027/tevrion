@@ -73,6 +73,7 @@ func (c *Chain) PrepareBlock(miner string, txs []SignedTransaction, t int64) (Bl
 	}
 	b := Block{
 		Height:   tip.Height + 1,
+		Version:  BlockVersionAt(tip.Height + 1),
 		Time:     t,
 		PrevHash: tip.Hash,
 		TxRoot:   MerkleRoot(valid),
