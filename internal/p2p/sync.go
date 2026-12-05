@@ -148,6 +148,9 @@ func (s *SyncNode) applyLimited(b chain.Block) error {
 // It returns false if the transaction is invalid, already known, or the
 // pool is full of better paying transactions.
 func (s *SyncNode) AddTx(stx chain.SignedTransaction) bool {
+		if stx.SizeBytes() > chain.MaxTxBytes {
+		return false
+	}
 	if err := stx.CheckSignature(); err != nil {
 		return false
 	}
