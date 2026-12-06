@@ -34,7 +34,7 @@ func TestVersionChangesBlockHash(t *testing.T) {
 
 func TestWrongVersionRefusedByCheckHeader(t *testing.T) {
 	c := NewChain(1794700800)
-	good := Block{Height: 1, Version: 1, Time: 1794700800, Bits: c.bitsFor(1)}
+	good := Block{Height: 1, Version: 1, Time: 1794700801, Bits: c.bitsFor(1)}
 	if err := c.checkHeader(good); err != nil {
 		t.Fatalf("block with the right version refused: %v", err)
 	}
