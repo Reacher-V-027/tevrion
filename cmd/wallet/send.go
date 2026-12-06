@@ -11,8 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/decred/dcrd/dcrec/secp256k1/v4"
-
 	"github.com/Reacher-V-027/tevrion/internal/chain"
 	"github.com/Reacher-V-027/tevrion/internal/p2p"
 )
@@ -22,7 +20,7 @@ const unit = 100000000
 // maxWhole is the supply cap in whole coins.
 const maxWhole = 21000000
 
-func loadKey() *secp256k1.PrivateKey {
+func loadKey() *walletKey {
 	data, err := os.ReadFile(keyPath)
 	if err != nil {
 		fail("no key file:", err)
@@ -37,15 +35,17 @@ func loadKey() *secp256k1.PrivateKey {
 	} else {
 		fmt.Fprintln(os.Stderr, "Warning: this key file is not encrypted. Run: wallet protect")
 		raw, err = hex.DecodeString(text)
-		if err != nil {
+		if err != nil || len(raw) != classicKeyLen {
 			fail("key file is not valid")
 		}
 	}
-	if len(raw) != 32 {
+	k, err := parseWalletKey(raw)
+	if err != nil {
 		fail("key file is not valid")
 	}
-	return secp256k1.PrivKeyFromBytes(raw)
+	return k
 }
+
 func ask(node string, req p2p.Request) p2p.Response {
 	conn, err := net.DialTimeout("tcp", node, 10*time.Second)
 	if err != nil {
@@ -73,18 +73,6 @@ func allDigits(s string) bool {
 	}
 	for _, c := range s {
 		if c < '0' || c > '9' {
-			return false
-		}
-	}
-	return true
-}
-
-func validAddress(s string) bool {
-	if len(s) != 40 {
-		return false
-	}
-	for _, c := range s {
-		if !(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f') {
 			return false
 		}
 	}
@@ -122,7 +110,7 @@ func balance() {
 	if len(os.Args) < 3 {
 		fail("usage: wallet balance NODE_ADDRESS")
 	}
-	addr := addressOf(loadKey())
+	addr := loadKey().address()
 	resp := ask(os.Args[2], p2p.Request{Type: "get_account", Addr: addr})
 	fmt.Println("Address:", addr)
 	fmt.Println("Balance:", show(resp.Balance), chain.Symbol)
@@ -137,18 +125,24 @@ func send() {
 	if err != nil || amount <= 0 {
 		fail("invalid amount")
 	}
-	if !validAddress(to) {
-		fail("invalid destination address (40 lowercase hex characters)")
+	if !chain.IsValidAddress(to) {
+		fail("invalid destination address (40 or 64 lowercase hex characters)")
 	}
-	priv := loadKey()
-	from := addressOf(priv)
+	k := loadKey()
+	from := k.address()
 	fee := int64(p2p.MinRelayFee)
 	acc := ask(node, p2p.Request{Type: "get_account", Addr: from})
 	if acc.Balance < amount+fee {
 		fail("not enough balance:", show(acc.Balance), chain.Symbol)
 	}
 	tx := chain.Transaction{From: from, To: to, Amount: amount, Fee: fee, Nonce: acc.Nonce + 1}
-	stx := chain.SignTransaction(priv, tx)
+	stx, err := k.sign(tx)
+	if err != nil {
+		fail("cannot sign the transaction:", err)
+	}
+	if stx.SizeBytes() > chain.MaxTxBytes {
+		fail("the transaction is too large")
+	}
 	resp := ask(node, p2p.Request{Type: "new_tx", Tx: &stx})
 	if resp.Type != "accepted" {
 		fail("the node rejected the transaction")
