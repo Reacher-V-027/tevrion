@@ -23,7 +23,7 @@ func TestChainBlocks(t *testing.T) {
 
 	// 1) a valid block grows the chain
 	tx1 := SignTransaction(priv, Transaction{From: addr, To: testFriend, Amount: Unit, Nonce: 1})
-	if _, err := c.AddBlock([]SignedTransaction{tx1}, 100); err != nil {
+	if _, err := c.AddBlock([]SignedTransaction{tx1}, 101); err != nil {
 		t.Fatalf("valid block rejected: %v", err)
 	}
 	if c.Len() != 2 {
