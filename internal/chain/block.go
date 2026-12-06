@@ -35,30 +35,6 @@ func txHash(stx SignedTransaction) []byte {
 	data = append(data, stx.Signature...)
 	return sig.Hash(data)
 }
-
-// MerkleRoot summarizes all transactions of a block in one hash.
-func oldMerkleRoot(txs []SignedTransaction) string {
-	if len(txs) == 0 {
-		return hex.EncodeToString(sig.Hash(nil))
-	}
-	level := make([][]byte, len(txs))
-	for i, tx := range txs {
-		level[i] = txHash(tx)
-	}
-	for len(level) > 1 {
-		if len(level)%2 == 1 {
-			level = append(level, level[len(level)-1])
-		}
-		next := make([][]byte, 0, len(level)/2)
-		for i := 0; i < len(level); i += 2 {
-			pair := append(append([]byte{}, level[i]...), level[i+1]...)
-			next = append(next, sig.Hash(pair))
-		}
-		level = next
-	}
-	return hex.EncodeToString(level[0])
-}
-
 // ComputeHash hashes the block header.
 func (b Block) ComputeHash() string {
 	buf := []byte("tevrion-block-v2|")
