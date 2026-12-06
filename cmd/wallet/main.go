@@ -55,7 +55,7 @@ func usage() {
 	fmt.Println("usage:")
 	fmt.Println("  wallet new [--classic]")
 	fmt.Println("  wallet protect")
-	fmt.Println("  wallet address")
+	fmt.Println("  wallet address [--only]")
 	fmt.Println("  wallet balance NODE_ADDRESS")
 	fmt.Println("  wallet send NODE_ADDRESS TO_ADDRESS AMOUNT")
 	fmt.Println("key file:", keyPath, "(change it with the TEVRION_KEY environment variable)")
@@ -142,6 +142,13 @@ func protectKey() {
 
 func showAddress() {
 	k := loadKey()
+	if len(os.Args) > 2 {
+		if os.Args[2] != "--only" {
+			fail("usage: wallet address [--only]")
+		}
+		fmt.Println(k.address())
+		return
+	}
 	fmt.Println("Address type:", k.typeName())
 	fmt.Println("Address:", k.address())
 }
