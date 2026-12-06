@@ -37,7 +37,7 @@ func txHash(stx SignedTransaction) []byte {
 }
 
 // MerkleRoot summarizes all transactions of a block in one hash.
-func MerkleRoot(txs []SignedTransaction) string {
+func oldMerkleRoot(txs []SignedTransaction) string {
 	if len(txs) == 0 {
 		return hex.EncodeToString(sig.Hash(nil))
 	}
