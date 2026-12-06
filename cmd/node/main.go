@@ -12,20 +12,6 @@ import (
 	"github.com/Reacher-V-027/tevrion/internal/chain"
 	"github.com/Reacher-V-027/tevrion/internal/p2p"
 )
-
-// validAddress reports whether s is exactly 40 lowercase hex characters.
-func validAddress(s string) bool {
-	if len(s) != 40 {
-		return false
-	}
-	for _, c := range s {
-		if !(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'f') {
-			return false
-		}
-	}
-	return true
-}
-
 func main() {
 	data := flag.String("data", "chain.jsonl", "chain file")
 	listen := flag.String("listen", "127.0.0.1:9333", "address to listen on")
@@ -35,8 +21,8 @@ func main() {
 	threads := flag.Int("threads", 1, "number of mining threads (each uses about 64 MiB)")
 	flag.Parse()
 
-	if *miner != "" && !validAddress(*miner) {
-		log.Fatal("invalid -miner address: it must be 40 lowercase hex characters")
+		if *miner != "" && !chain.IsValidAddress(*miner) {
+		log.Fatal("invalid -miner address: it must be 40 or 64 lowercase hex characters")
 	}
 	if *threads < 1 {
 		log.Fatal("-threads must be at least 1")
