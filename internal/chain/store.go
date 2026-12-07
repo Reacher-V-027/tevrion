@@ -116,9 +116,6 @@ func (c *Chain) replayBlockOpt(b Block, verifyPoW, rollback bool) error {
 	if b.PrevHash != tip.Hash {
 		return errors.New("broken link to previous block")
 	}
-	if b.Time < tip.Time {
-		return errors.New("block time earlier than previous block")
-	}
 	// Shared header rules (future time limit and required difficulty).
 	if err := c.checkHeader(b); err != nil {
 		return err
