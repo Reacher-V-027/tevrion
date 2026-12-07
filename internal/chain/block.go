@@ -144,9 +144,6 @@ func (c *Chain) addBlock(miner string, txs []SignedTransaction, t int64) (Block,
 	defer c.mu.Unlock()
 
 	tip := c.blocks[len(c.blocks)-1]
-	if t < tip.Time {
-		return Block{}, errors.New("block time cannot be earlier than the previous block")
-	}
 	c.ledger.SetTime(t)
 	snap := c.ledger.snapshot()
 	for i, stx := range txs {
