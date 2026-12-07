@@ -34,8 +34,8 @@ func (c *Chain) PrepareBlock(miner string, txs []SignedTransaction, t int64) (Bl
 	defer c.mu.Unlock()
 
 	tip := c.blocks[len(c.blocks)-1]
-	if t < tip.Time {
-		return Block{}, nil, nil, errors.New("block time cannot be earlier than the previous block")
+		if floor := medianTime(c.blocks) + 1; t < floor {
+		t = floor
 	}
 	oldClock := c.ledger.rawTime()
 	c.ledger.SetTime(t)
@@ -151,8 +151,8 @@ func (c *Chain) commitMined(b Block) error {
 	if b.PrevHash != tip.Hash || b.Height != tip.Height+1 {
 		return ErrStaleTip
 	}
-	if b.Time < tip.Time {
-		return errors.New("block time cannot be earlier than the previous block")
+		if b.Time <= medianTime(c.blocks) {
+		return errors.New("block time is not after the median time")
 	}
 	if b.TxRoot != MerkleRoot(b.Txs) || b.Hash != b.ComputeHash() || !meetsPow(b.Hash, b.Bits) {
 		return errors.New("mined block is inconsistent")
