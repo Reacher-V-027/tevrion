@@ -3,7 +3,16 @@
 ## Status
 
 Tevrion is experimental software. It has not had an independent security audit. Do not hold value you cannot afford to lose.
+## Quantum protection
 
+Tevrion is designed to resist quantum computers from the first block.
+
+- The default wallet address (type 2, 64 hex characters) uses a hybrid signature: ECDSA secp256k1 together with ML-DSA-65, a post-quantum signature scheme standardized by NIST. A transaction from a type 2 address is valid only if BOTH signatures verify. An attacker would need to break both schemes at once.
+- The address type is part of the signed bytes, so a signature cannot be reused under a different address type.
+- Type 2 is optional at the protocol level. Type 1 addresses (40 hex characters, ECDSA only) are still accepted and are cheaper to use. They do not have quantum protection. Coins can move from type 1 to type 2 with an ordinary transaction.
+- The block header has a Version field, so signature algorithms can be upgraded later without restarting the network.
+
+What this does not claim: no cryptography is unbreakable, ML-DSA is newer than ECDSA and has had less real-world testing, and type 2 transactions are larger (about 5.5 KB) and cost higher fees.
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem.
