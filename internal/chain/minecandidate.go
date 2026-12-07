@@ -34,7 +34,7 @@ func (c *Chain) PrepareBlock(miner string, txs []SignedTransaction, t int64) (Bl
 	defer c.mu.Unlock()
 
 	tip := c.blocks[len(c.blocks)-1]
-		if floor := medianTime(c.blocks) + 1; t < floor {
+	if floor := medianTime(c.blocks) + 1; t < floor {
 		t = floor
 	}
 	oldClock := c.ledger.rawTime()
@@ -47,12 +47,12 @@ func (c *Chain) PrepareBlock(miner string, txs []SignedTransaction, t int64) (Bl
 
 	valid := make([]SignedTransaction, 0, len(txs))
 	var included, rejected []int
-		totalBytes := 0
+	totalBytes := 0
 	for i, stx := range txs {
 		if len(valid) >= MaxBlockTxs {
 			break
 		}
-				n := stx.SizeBytes()
+		n := stx.SizeBytes()
 		if n > MaxTxBytes {
 			rejected = append(rejected, i)
 			continue
@@ -65,7 +65,7 @@ func (c *Chain) PrepareBlock(miner string, txs []SignedTransaction, t int64) (Bl
 			continue
 		}
 		valid = append(valid, stx)
-				included = append(included, i)
+		included = append(included, i)
 		totalBytes += n
 	}
 	if err := c.creditMatured(tip.Height + 1); err != nil {
@@ -151,7 +151,7 @@ func (c *Chain) commitMined(b Block) error {
 	if b.PrevHash != tip.Hash || b.Height != tip.Height+1 {
 		return ErrStaleTip
 	}
-		if b.Time <= medianTime(c.blocks) {
+	if b.Time <= medianTime(c.blocks) {
 		return errors.New("block time is not after the median time")
 	}
 	if b.TxRoot != MerkleRoot(b.Txs) || b.Hash != b.ComputeHash() || !meetsPow(b.Hash, b.Bits) {

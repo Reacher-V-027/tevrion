@@ -65,14 +65,14 @@ func TestWalletSignAndVerify(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-				if err := stx.CheckSignature(); err != nil {
+		if err := stx.CheckSignature(); err != nil {
 			t.Fatal("a fresh signature must verify:", err)
 		}
 		if stx.SizeBytes() > chain.MaxTxBytes {
 			t.Fatal("transaction must fit the size limit")
 		}
 		stx.Tx.Amount++
-				if err := stx.CheckSignature(); err == nil {
+		if err := stx.CheckSignature(); err == nil {
 			t.Fatal("a changed transaction must be refused")
 		}
 	}

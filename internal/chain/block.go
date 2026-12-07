@@ -35,6 +35,7 @@ func txHash(stx SignedTransaction) []byte {
 	data = append(data, stx.Signature...)
 	return sig.Hash(data)
 }
+
 // ComputeHash hashes the block header.
 func (b Block) ComputeHash() string {
 	buf := []byte("tevrion-block-v2|")

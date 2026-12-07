@@ -38,7 +38,7 @@ func (c *Chain) checkHeader(b Block) error {
 	if b.Bits != c.bitsFor(int(b.Height)) {
 		return errors.New("wrong difficulty")
 	}
-		if b.Version != BlockVersionAt(b.Height) {
+	if b.Version != BlockVersionAt(b.Height) {
 		return errors.New("wrong block version")
 	}
 	if b.Time <= medianTime(c.blocks) {

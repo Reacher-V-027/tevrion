@@ -148,7 +148,7 @@ func (s *SyncNode) applyLimited(b chain.Block) error {
 // It returns false if the transaction is invalid, already known, or the
 // pool is full of better paying transactions.
 func (s *SyncNode) AddTx(stx chain.SignedTransaction) bool {
-		if stx.SizeBytes() > chain.MaxTxBytes {
+	if stx.SizeBytes() > chain.MaxTxBytes {
 		return false
 	}
 	if err := stx.CheckSignature(); err != nil {
@@ -327,6 +327,7 @@ func (s *SyncNode) SyncFrom(addr string) (int, error) {
 		}
 	}
 }
+
 // maxReplyBytes is the estimated raw size budget of one blocks reply.
 // The JSON encoding is larger than the raw size, so this keeps a reply
 // well under maxMsgBytes.

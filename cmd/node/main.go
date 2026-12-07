@@ -12,6 +12,7 @@ import (
 	"github.com/Reacher-V-027/tevrion/internal/chain"
 	"github.com/Reacher-V-027/tevrion/internal/p2p"
 )
+
 func main() {
 	data := flag.String("data", "chain.jsonl", "chain file")
 	listen := flag.String("listen", "127.0.0.1:9333", "address to listen on")
@@ -21,7 +22,7 @@ func main() {
 	threads := flag.Int("threads", 1, "number of mining threads (each uses about 64 MiB)")
 	flag.Parse()
 
-		if *miner != "" && !chain.IsValidAddress(*miner) {
+	if *miner != "" && !chain.IsValidAddress(*miner) {
 		log.Fatal("invalid -miner address: it must be 40 or 64 lowercase hex characters")
 	}
 	if *threads < 1 {
