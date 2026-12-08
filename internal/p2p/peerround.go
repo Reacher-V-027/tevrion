@@ -3,6 +3,7 @@ package p2p
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/netip"
@@ -171,21 +172,52 @@ func learnFrom(b *PeerBook, addr string) {
 	}
 }
 
-// SyncRound syncs with the seed (if any) and with a few random addresses
-// from the book. It returns the blocks applied and the seed's error.
-func (s *SyncNode) SyncRound(seed string, setup func(*chain.Chain) error) (int, error) {
+// SyncRound syncs with every seed (if any) and with a few random addresses
+// from the book. It returns the blocks applied, and an error only when
+// every seed failed.
+func (s *SyncNode) SyncRound(seeds []string, setup func(*chain.Chain) error) (int, error) {
 	total := 0
 	var seedErr error
+	okSeeds := 0
+	isSeed := map[string]bool{}
 	b := s.peerBook()
-	if seed != "" {
+	for _, seed := range seeds {
+		isSeed[seed] = true
 		n, err := s.SyncWithReorg(seed, setup)
 		total += n
-		seedErr = err
-		if err == nil && b != nil {
+		if err != nil {
+			seedErr = fmt.Errorf("%s: %w", seed, err)
+			continue
+		}
+		okSeeds++
+		if b != nil {
 			b.MarkGood(seed, time.Now().Unix())
 			learnFrom(b, seed)
 		}
 	}
+	if okSeeds > 0 {
+		seedErr = nil
+	}
+	if b == nil {
+		return total, seedErr
+	}
+	for _, a := range b.Pick(roundBookPeers, time.Now().Unix()) {
+		if isSeed[a] {
+			continue
+		}
+		n, err := s.SyncWithReorg(a, setup)
+		total += n
+		if err != nil {
+			b.MarkFailed(a, time.Now().Unix())
+			s.dropPeer(a)
+			continue
+		}
+		b.MarkGood(a, time.Now().Unix())
+		s.AddPeer(a)
+		learnFrom(b, a)
+	}
+	return total, seedErr
+}
 	if b == nil {
 		return total, seedErr
 	}
