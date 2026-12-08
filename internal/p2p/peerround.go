@@ -218,26 +218,6 @@ func (s *SyncNode) SyncRound(seeds []string, setup func(*chain.Chain) error) (in
 	}
 	return total, seedErr
 }
-	if b == nil {
-		return total, seedErr
-	}
-	for _, a := range b.Pick(roundBookPeers, time.Now().Unix()) {
-		if a == seed {
-			continue
-		}
-		n, err := s.SyncWithReorg(a, setup)
-		total += n
-		if err != nil {
-			b.MarkFailed(a, time.Now().Unix())
-			s.dropPeer(a)
-			continue
-		}
-		b.MarkGood(a, time.Now().Unix())
-		s.AddPeer(a)
-		learnFrom(b, a)
-	}
-	return total, seedErr
-}
 
 // Announce tells our peers the public address where we accept connections.
 func (s *SyncNode) Announce(self string) {
