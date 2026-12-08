@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -16,7 +17,7 @@ import (
 func main() {
 	data := flag.String("data", "chain.jsonl", "chain file")
 	listen := flag.String("listen", "127.0.0.1:9333", "address to listen on")
-	peer := flag.String("peer", "", "address of a node to sync from")
+	peer := flag.String("peer", "", "addresses of nodes to sync from, separated by commas (at most 8)")
 	miner := flag.String("miner", "", "address that receives mining rewards (empty = do not mine)")
 	every := flag.Duration("every", 10*time.Second, "pause between rounds")
 	threads := flag.Int("threads", 1, "number of mining threads (each uses about 64 MiB)")
@@ -69,10 +70,9 @@ func main() {
 	}
 	var lastAnnounce time.Time
 
-	if *peer != "" {
-		node.AddPeer(*peer)
+	for _, p := range seeds {
+		node.AddPeer(p)
 	}
-
 	// Save new blocks every two seconds, also while a mining round runs.
 	go func() {
 		for {
@@ -99,7 +99,7 @@ func main() {
 	}()
 
 	for {
-			if n, e := node.SyncRound(*peer, chain.NetworkSetup); e != nil {
+			if n, e := node.SyncRound(seeds, chain.NetworkSetup); e != nil {
 			fmt.Println("sync:", e)
 		} else if n > 0 {
 			fmt.Println("synced", n, "blocks")
@@ -111,6 +111,15 @@ func main() {
 			node.Announce(*public)
 			lastAnnounce = time.Now()
 		}
+			var seeds []string
+	for _, p := range strings.Split(*peer, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			seeds = append(seeds, p)
+		}
+	}
+	if len(seeds) > 8 {
+		log.Fatal("-peer accepts at most 8 addresses")
+	}
 		if *miner != "" {
 			t := time.Now().Unix()
 			if tip := c.Tip().Time; t < tip {
