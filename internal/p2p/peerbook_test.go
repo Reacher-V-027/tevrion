@@ -195,3 +195,17 @@ func TestBookLoadEdgeCases(t *testing.T) {
 		t.Fatalf("private addresses must be dropped: tried=%d fresh=%d", tr, fr)
 	}
 }
+func TestBookPickDistinctGroups(t *testing.T) {
+	b := NewPeerBook("")
+	b.MarkGood("40.0.0.1:9333", 1)
+	b.MarkGood("40.0.0.2:9333", 1)
+	b.AddNew("41.0.0.1:9333", "src")
+	b.AddNew("41.0.0.2:9333", "src")
+	got := b.Pick(10, 1000)
+	if len(got) != 2 {
+		t.Fatalf("pick returned %d, want 2 (one per group): %v", len(got), got)
+	}
+	if bookGroupOf(got[0]) == bookGroupOf(got[1]) {
+		t.Fatal("two addresses of one group in one round")
+	}
+}
