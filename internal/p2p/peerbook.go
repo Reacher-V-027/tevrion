@@ -258,7 +258,8 @@ func (b *PeerBook) MarkFailed(addr string, now int64) {
 }
 
 // Pick chooses up to n random addresses to connect to, alternating
-// between tried and fresh ones, and skips addresses tried a moment ago.
+// between tried and fresh ones. It skips addresses tried a moment ago
+// and never returns two addresses of the same network group.
 func (b *PeerBook) Pick(n int, now int64) []string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -268,6 +269,45 @@ func (b *PeerBook) Pick(n int, now int64) []string {
 			t = append(t, e)
 		}
 	}
+	for _, e := range b.fresh {
+		if now-e.LastTry >= bookRetryGap {
+			f = append(f, e)
+		}
+	}
+	rand.Shuffle(len(t), func(i, j int) { t[i], t[j] = t[j], t[i] })
+	rand.Shuffle(len(f), func(i, j int) { f[i], f[j] = f[j], f[i] })
+	used := map[string]bool{}
+	take := func(l *[]*bookEntry) *bookEntry {
+		for len(*l) > 0 {
+			e := (*l)[0]
+			*l = (*l)[1:]
+			g := bookGroupOf(e.Addr)
+			if used[g] {
+				continue
+			}
+			used[g] = true
+			return e
+		}
+		return nil
+	}
+	out := make([]string, 0, n)
+	for i := 0; len(out) < n; i++ {
+		first, second := &t, &f
+		if i%2 == 1 {
+			first, second = &f, &t
+		}
+		e := take(first)
+		if e == nil {
+			e = take(second)
+		}
+		if e == nil {
+			break
+		}
+		e.LastTry = now
+		out = append(out, e.Addr)
+	}
+	return out
+}
 	for _, e := range b.fresh {
 		if now-e.LastTry >= bookRetryGap {
 			f = append(f, e)
