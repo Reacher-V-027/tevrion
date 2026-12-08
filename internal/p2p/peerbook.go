@@ -72,7 +72,7 @@ func bookNormalize(addr string) (string, bool) {
 		return "", false
 	}
 	ip := ap.Addr().Unmap()
-	if !bookPublic(ip) {
+	if !bookPublic(ip) && !(bookAllowLoopback && ip.IsLoopback()) {
 		return "", false
 	}
 	return netip.AddrPortFrom(ip, ap.Port()).String(), true
