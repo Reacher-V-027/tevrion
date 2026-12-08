@@ -308,26 +308,6 @@ func (b *PeerBook) Pick(n int, now int64) []string {
 	}
 	return out
 }
-	for _, e := range b.fresh {
-		if now-e.LastTry >= bookRetryGap {
-			f = append(f, e)
-		}
-	}
-	rand.Shuffle(len(t), func(i, j int) { t[i], t[j] = t[j], t[i] })
-	rand.Shuffle(len(f), func(i, j int) { f[i], f[j] = f[j], f[i] })
-	out := make([]string, 0, n)
-	for i := 0; len(out) < n && (len(t) > 0 || len(f) > 0); i++ {
-		var e *bookEntry
-		if (i%2 == 0 && len(t) > 0) || len(f) == 0 {
-			e, t = t[0], t[1:]
-		} else {
-			e, f = f[0], f[1:]
-		}
-		e.LastTry = now
-		out = append(out, e.Addr)
-	}
-	return out
-}
 
 // Share returns random addresses we connected to ourselves. We never
 // pass on addresses we only heard about.
