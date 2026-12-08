@@ -20,6 +20,8 @@ func main() {
 	miner := flag.String("miner", "", "address that receives mining rewards (empty = do not mine)")
 	every := flag.Duration("every", 10*time.Second, "pause between rounds")
 	threads := flag.Int("threads", 1, "number of mining threads (each uses about 64 MiB)")
+	peersFile := flag.String("peers", "peers.json", "file where known peer addresses are saved")
+	public := flag.String("public", "", "public address (IP:port) to announce to peers (empty = do not announce)")
 	flag.Parse()
 
 	if *miner != "" && !chain.IsValidAddress(*miner) {
@@ -27,6 +29,9 @@ func main() {
 	}
 	if *threads < 1 {
 		log.Fatal("-threads must be at least 1")
+	}
+	if *public != "" && !p2p.ValidPublicAddr(*public) {
+		log.Fatal("invalid -public address: it must be a public IP:port")
 	}
 	chain.SetMiningThreads(*threads)
 
@@ -59,6 +64,10 @@ func main() {
 	}
 	defer node.Stop()
 	fmt.Println("node listening on", addr, "- chain length", c.Len())
+		if err := node.LoadPeers(*peersFile); err != nil {
+		fmt.Println("peers file:", err)
+	}
+	var lastAnnounce time.Time
 
 	if *peer != "" {
 		node.AddPeer(*peer)
@@ -84,17 +93,23 @@ func main() {
 		if _, e := store.Sync(c); e != nil {
 			fmt.Println("save:", e)
 		}
+				node.SavePeers()
 		node.Stop()
 		os.Exit(0)
 	}()
 
 	for {
-		if *peer != "" {
-			if n, e := node.SyncWithReorg(*peer, chain.NetworkSetup); e != nil {
-				fmt.Println("sync:", e)
-			} else if n > 0 {
-				fmt.Println("synced", n, "blocks")
-			}
+			if n, e := node.SyncRound(*peer, chain.NetworkSetup); e != nil {
+			fmt.Println("sync:", e)
+		} else if n > 0 {
+			fmt.Println("synced", n, "blocks")
+		}
+		if e := node.SavePeers(); e != nil {
+			fmt.Println("peers save:", e)
+		}
+		if *public != "" && time.Since(lastAnnounce) > 5*time.Minute {
+			node.Announce(*public)
+			lastAnnounce = time.Now()
 		}
 		if *miner != "" {
 			t := time.Now().Unix()
