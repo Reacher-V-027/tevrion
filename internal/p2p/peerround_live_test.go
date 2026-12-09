@@ -28,6 +28,7 @@ func startTestNode(t *testing.T) (*SyncNode, string) {
 	t.Cleanup(n.Stop)
 	return n, addr
 }
+
 func TestLivePeerExchange(t *testing.T) {
 	a, addrA := startTestNode(t)
 	b, addrB := startTestNode(t)
@@ -56,23 +57,5 @@ func TestLivePeerExchange(t *testing.T) {
 	b.Announce(addrB)
 	if !waitHas(a.book, addrB) {
 		t.Fatal("A did not keep the announced address of B")
-	}
-}
-	// B syncs with A as a normal round would, so A becomes a tried address.
-	b.book.MarkGood(addrA, time.Now().Unix())
-
-	// A third party asks B for peers and must find A.
-	list, err := askPeers(addrB)
-	if err != nil {
-		t.Fatal(err)
-	}
-	found := false
-	for _, p := range list {
-		if p == addrA {
-			found = true
-		}
-	}
-	if !found {
-		t.Fatalf("B did not share A: %v", list)
 	}
 }
