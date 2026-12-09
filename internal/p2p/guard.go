@@ -54,7 +54,7 @@ func (s *SyncNode) handle(conn net.Conn) {
 		}
 		json.NewEncoder(conn).Encode(Response{Type: "accepted"})
 		go s.Broadcast(*req.Block)
-			case "get_peers":
+	case "get_peers":
 		s.servePeers(conn, host)
 	case "announce":
 		s.handleAnnounce(conn, host, req)

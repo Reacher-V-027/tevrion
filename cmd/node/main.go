@@ -65,10 +65,19 @@ func main() {
 	}
 	defer node.Stop()
 	fmt.Println("node listening on", addr, "- chain length", c.Len())
-		if err := node.LoadPeers(*peersFile); err != nil {
+	if err := node.LoadPeers(*peersFile); err != nil {
 		fmt.Println("peers file:", err)
 	}
 	var lastAnnounce time.Time
+	var seeds []string
+	for _, p := range strings.Split(*peer, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			seeds = append(seeds, p)
+		}
+	}
+	if len(seeds) > 8 {
+		log.Fatal("-peer accepts at most 8 addresses")
+	}
 
 	for _, p := range seeds {
 		node.AddPeer(p)
@@ -93,13 +102,13 @@ func main() {
 		if _, e := store.Sync(c); e != nil {
 			fmt.Println("save:", e)
 		}
-				node.SavePeers()
+		node.SavePeers()
 		node.Stop()
 		os.Exit(0)
 	}()
 
 	for {
-			if n, e := node.SyncRound(seeds, chain.NetworkSetup); e != nil {
+		if n, e := node.SyncRound(seeds, chain.NetworkSetup); e != nil {
 			fmt.Println("sync:", e)
 		} else if n > 0 {
 			fmt.Println("synced", n, "blocks")
@@ -111,15 +120,6 @@ func main() {
 			node.Announce(*public)
 			lastAnnounce = time.Now()
 		}
-			var seeds []string
-	for _, p := range strings.Split(*peer, ",") {
-		if p = strings.TrimSpace(p); p != "" {
-			seeds = append(seeds, p)
-		}
-	}
-	if len(seeds) > 8 {
-		log.Fatal("-peer accepts at most 8 addresses")
-	}
 		if *miner != "" {
 			t := time.Now().Unix()
 			if tip := c.Tip().Time; t < tip {

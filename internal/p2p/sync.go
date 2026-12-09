@@ -44,7 +44,7 @@ type Response struct {
 	Blocks  []chain.Block `json:"blocks,omitempty"`
 	Balance int64         `json:"balance,omitempty"`
 	Nonce   uint64        `json:"nonce,omitempty"`
-	Peers   []string `json:"peers,omitempty"`
+	Peers   []string      `json:"peers,omitempty"`
 }
 
 // SyncNode serves blocks, syncs, and relays blocks and transactions.
