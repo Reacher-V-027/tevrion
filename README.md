@@ -1,5 +1,7 @@
 # Tevrion (TEVR)
 
+Tevrion and its logo are trademarks of the Tevrion project. The code is licensed under Apache-2.0, which does not grant rights to use the name or logo. See TRADEMARK.md.
+
 POWER BEYOND BOUNDARIES
 
 **Status: NOT LAUNCHED. Experimental software. No public network exists yet.**
