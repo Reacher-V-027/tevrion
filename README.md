@@ -26,7 +26,7 @@ No founder allocation. No secret list. No promises.
 | Block size | At most 2,000 transactions |
 | Fees | Paid by the sender, collected by the miner |
 | Privacy | Transactions are public (addresses and amounts). Identities are not recorded. |
-| License | MIT |
+| License | Apache-2.0 |
 
 ## Fair launch
 
