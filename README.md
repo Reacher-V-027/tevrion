@@ -21,7 +21,7 @@ No founder allocation. No secret list. No promises.
 | Supply cap | 21,000,000 coins, 8 decimals |
 | Block reward | 50 coins, halves every 210,000 blocks |
 | Block time | 10 minutes target, ASERT difficulty adjustment |
-| Reward maturity | Rewards can be spent after 100 blocks |
+| Reward maturity | Rewards can be spent after 145 blocks |
 | Reorg limit | 144 blocks (about one day) |
 | Block size | At most 2,000 transactions |
 | Fees | Paid by the sender, collected by the miner |
