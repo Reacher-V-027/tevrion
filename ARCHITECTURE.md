@@ -12,7 +12,7 @@ Tevrion is an independent proof-of-work blockchain and digital coin written in G
 - First block reward: 50 coins, halving every 210,000 blocks.
 - Target block time: 10 minutes.
 - Fair launch: no founder allocation, no premine, no secret list. All coins come from block rewards.
-- Mining rewards become spendable only after 100 blocks (maturity).
+- Mining rewards become spendable only after 145 blocks (maturity).
 - The monetary policy is final after launch and cannot be changed.
 
 ## Cryptography
