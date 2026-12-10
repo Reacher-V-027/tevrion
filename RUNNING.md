@@ -72,7 +72,14 @@ NODE_ADDRESS is the host and port of a node, for example 127.0.0.1:9333 for your
 
 ## 7. Phones
 
-Phone mining is a design goal, not a finished feature. It has not been tested yet, and we will publish measured results from the test network. A phone is slower than a computer, uses battery and gets warm.
+Phone mining works, but it is slow. We tested it on one old, low-end
+Android phone (Motorola moto e7 power, 32-bit ARM, running Termux) with
+one thread. It mined blocks and synced them to another node over a
+tunnel. A raw benchmark of the proof of work (cmd/bench, 64 MiB, 2
+passes) took about 1620 ms per attempt on that phone, against about 106
+ms on one Codespaces core, so the phone is roughly 15 times slower. This
+is one device, not a general result. A phone is slower than a computer,
+uses battery and gets warm.
 
 ## 8. Report bugs
 
