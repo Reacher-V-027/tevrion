@@ -59,7 +59,7 @@ Use your own address from step 3:
 
     ./tevrion-node -peer PEER_ADDRESS -miner YOUR_ADDRESS -threads 2
 
-Mining uses Argon2id, so it needs memory as well as processor time. Start with 1 or 2 threads. Mining rewards can be spent only after 100 more blocks have been mined on top of them.
+Mining uses Argon2id, so it needs memory as well as processor time. Start with 1 or 2 threads. Mining rewards can be spent only after 145 more blocks have been mined on top of them.
 
 ## 6. Check balance and send
 
