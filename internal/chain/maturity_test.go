@@ -17,7 +17,7 @@ func TestMaturityPaysTheRightMiner(t *testing.T) {
 		maturityMine(t, c, testBob, i)
 	}
 
-	// After 101 mined blocks only block 1 has matured.
+	// After MaturityDepth+1 mined blocks only block 1 has matured.
 	a, err := c.Ledger().GetAccount(testAlice)
 	if err != nil {
 		t.Fatal(err)
@@ -29,7 +29,7 @@ func TestMaturityPaysTheRightMiner(t *testing.T) {
 		t.Fatal("bob must not be paid before his first block matures")
 	}
 
-	// Block 102 matures the reward of block 2, which belongs to bob.
+	// Block MaturityDepth+2 matures the reward of block 2, which belongs to bob.
 	maturityMine(t, c, testBob, MaturityDepth+2)
 	b, err := c.Ledger().GetAccount(testBob)
 	if err != nil {
