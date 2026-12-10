@@ -26,7 +26,7 @@ Launch statement: No founder allocation. No secret list. No promises.
 Three commitments anyone can verify:
 1. The supply cap and reward schedule are fixed in the code.
 2. The creator's mining address is public and time-locked by the rules.
-3. All source code is open under the MIT license.
+3. All source code is open under the Apache-2.0 license.
 
 ## 3. Monetary policy
 
@@ -37,7 +37,7 @@ Three commitments anyone can verify:
 | First block reward | 50 TEVR |
 | Halving | every 210,000 blocks (about 4 years) |
 | Target block time | 10 minutes |
-| Reward maturity | 100 blocks before a reward can be spent |
+| Reward maturity | 145 blocks before a reward can be spent |
 
 All new coins come only from block rewards, so the total can never pass the cap. Miners also receive the transaction fees of the blocks they mine. These rules are final: they are written into the code and are not changed after launch.
 
