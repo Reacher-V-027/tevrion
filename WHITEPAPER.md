@@ -49,7 +49,7 @@ Proof of work uses Argon2id with strong default settings: 64 MiB of memory, 2 pa
 
 ### 4.2 Mining on phones
 
-The memory requirement fits ordinary computers and modern phones, and the software is written in Go, which runs on many devices. Phone mining is a design goal, not a finished product. We have not yet measured real phone speeds, and we will publish measured results from the public test network.
+The memory requirement fits ordinary computers and many phones, and the software is written in Go, which runs on many devices. We measured one old, low-end Android phone (32-bit ARM, one thread, running Termux). The raw proof-of-work benchmark (cmd/bench, 64 MiB, 2 passes) took about 1620 ms per attempt on that phone, against about 106 ms on one core of a cloud computer, so the phone was roughly 15 times slower. At a reduced test difficulty the phone mined blocks and synced them to another node over a tunnel. This is one device, not a general result, and we will publish more measurements from the public test network.
 
 Honest expectations: a phone will be much slower than a computer, uses battery and gets warm. Phone mining is meant to let more people take part and keep the network spread out, not to earn a living.
 
