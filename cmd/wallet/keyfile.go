@@ -19,7 +19,7 @@ const (
 	kdfTime    = 3
 	kdfMemory  = 64 * 1024 // KiB, so 64 MiB
 	kdfThreads = 4
-	saltLen    = 16
+	const keyFileHeader = "TEVRION-KEY-V2"
 )
 
 func deriveKey(password, salt []byte) []byte {
