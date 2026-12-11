@@ -1,63 +1,82 @@
 package main
 
 import (
+	"crypto/rand"
 	"fmt"
 
 	"github.com/decred/dcrd/dcrec/secp256k1/v4"
 
 	"github.com/Reacher-V-027/tevrion/internal/chain"
 	"github.com/Reacher-V-027/tevrion/internal/sig"
+	"github.com/Reacher-V-027/tevrion/internal/walletseed"
 )
 
-const (
-	classicKeyLen = 32 // ECDSA key only: type 1 address
-	hybridKeyLen  = 64 // ECDSA key + ML-DSA seed: type 2 address
-)
+const typeClassic byte = 1
+const typeHybrid byte = 2
 
-// walletKey holds one wallet key. seed is nil for a classic (type 1) key.
+// rawKeyLen is the size of the secret inside the key file:
+// one type byte plus the 32-byte wallet secret.
+const rawKeyLen = 1 + walletseed.EntropyLen
+
+// walletKey holds one wallet. Everything is derived from entropy, the
+// same 32 bytes that are shown to the user as 24 recovery words.
+// seed is nil for a classic (type 1) wallet.
 type walletKey struct {
-	priv *secp256k1.PrivateKey
-	seed []byte
+	entropy []byte
+	priv    *secp256k1.PrivateKey
+	seed    []byte
 }
 
-func newWalletKey(hybrid bool) (*walletKey, error) {
-	priv, err := sig.NewKey()
+func walletKeyFromEntropy(entropy []byte, hybrid bool) (*walletKey, error) {
+	ecdsaKey, mldsaSeed, err := walletseed.Derive(entropy)
 	if err != nil {
 		return nil, err
 	}
-	k := &walletKey{priv: priv}
+	k := &walletKey{
+		entropy: append([]byte(nil), entropy...),
+		priv:    secp256k1.PrivKeyFromBytes(ecdsaKey),
+	}
 	if hybrid {
-		seed, err := sig.NewMLDSASeed()
-		if err != nil {
+		if _, err := sig.MLDSAPublicKey(mldsaSeed); err != nil {
 			return nil, err
 		}
-		k.seed = seed
+		k.seed = mldsaSeed
 	}
 	return k, nil
 }
 
-// parseWalletKey reads the raw bytes of a key file: 32 bytes is a
-// classic key, 64 bytes is a hybrid key. Any other length is refused.
-func parseWalletKey(raw []byte) (*walletKey, error) {
-	switch len(raw) {
-	case classicKeyLen:
-		return &walletKey{priv: secp256k1.PrivKeyFromBytes(raw)}, nil
-	case hybridKeyLen:
-		seed := append([]byte(nil), raw[classicKeyLen:]...)
-		if _, err := sig.MLDSAPublicKey(seed); err != nil {
-			return nil, err
-		}
-		priv := secp256k1.PrivKeyFromBytes(raw[:classicKeyLen])
-		return &walletKey{priv: priv, seed: seed}, nil
+func newWalletKey(hybrid bool) (*walletKey, error) {
+	entropy := make([]byte, walletseed.EntropyLen)
+	if _, err := rand.Read(entropy); err != nil {
+		return nil, err
 	}
-	return nil, fmt.Errorf("key has a wrong length")
+	return walletKeyFromEntropy(entropy, hybrid)
+}
+
+// parseWalletKey reads the secret stored in a key file: one type byte
+// (1 classic, 2 hybrid) followed by the 32-byte wallet secret.
+func parseWalletKey(raw []byte) (*walletKey, error) {
+	if len(raw) != rawKeyLen {
+		return nil, fmt.Errorf("key has a wrong length")
+	}
+	switch raw[0] {
+	case typeClassic:
+		return walletKeyFromEntropy(raw[1:], false)
+	case typeHybrid:
+		return walletKeyFromEntropy(raw[1:], true)
+	}
+	return nil, fmt.Errorf("key has an unknown type")
 }
 
 // raw returns the bytes stored (encrypted) in the key file.
 func (k *walletKey) raw() []byte {
-	out := make([]byte, 0, hybridKeyLen)
-	out = append(out, k.priv.Serialize()...)
-	out = append(out, k.seed...)
+	t := typeClassic
+	if k.seed != nil {
+		t = typeHybrid
+	}
+	out := make([]byte, 0, rawKeyLen)
+	out = append(out, t)
+	out = append(out, k.entropy...)
 	return out
 }
 
