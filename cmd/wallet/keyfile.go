@@ -13,13 +13,13 @@ import (
 	"golang.org/x/term"
 )
 
-const keyFileHeader = "TEVRION-KEY-V1"
+const keyFileHeader = "TEVRION-KEY-V2"
 
 const (
 	kdfTime    = 3
 	kdfMemory  = 64 * 1024 // KiB, so 64 MiB
 	kdfThreads = 4
-	const keyFileHeader = "TEVRION-KEY-V2"
+	saltLen    = 16
 )
 
 func deriveKey(password, salt []byte) []byte {
