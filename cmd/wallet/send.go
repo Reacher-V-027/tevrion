@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -26,18 +25,12 @@ func loadKey() *walletKey {
 		fail("no key file:", err)
 	}
 	text := strings.TrimSpace(string(data))
-	var raw []byte
-	if strings.HasPrefix(text, keyFileHeader) {
-		raw, err = decryptKey(text, readPassword("Password: "))
-		if err != nil {
-			fail("error:", err)
-		}
-	} else {
-		fmt.Fprintln(os.Stderr, "Warning: this key file is not encrypted. Run: wallet protect")
-		raw, err = hex.DecodeString(text)
-		if err != nil || len(raw) != classicKeyLen {
-			fail("key file is not valid")
-		}
+	if !strings.HasPrefix(text, keyFileHeader) {
+		fail("key file is not valid")
+	}
+	raw, err := decryptKey(text, readPassword("Password: "))
+	if err != nil {
+		fail("error:", err)
 	}
 	k, err := parseWalletKey(raw)
 	if err != nil {
