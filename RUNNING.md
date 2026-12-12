@@ -10,7 +10,7 @@ Tevrion is experimental software. The public test network can be wiped at any ti
 
 ## 2. Get and build the code
 
-    git clone REPO_URL
+    git clone https://github.com/Reacher-V-027/tevrion
     cd tevrion
     go build -o tevrion-node ./cmd/node
     go build -o tevrion-wallet ./cmd/wallet
