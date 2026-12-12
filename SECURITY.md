@@ -38,6 +38,6 @@ Changes to consensus rules will be announced in this repository before they take
 ## Known limits
 
 - Type 1 addresses (40 hex characters) use ECDSA only and carry the same quantum risk as Bitcoin addresses. Type 2 addresses (64 hex characters) require both ECDSA and ML-DSA signatures.
-- A wallet key file is protected by its password only while stored on disk. A lost key file or password cannot be recovered.
+- A wallet key file is protected by its password only while stored on disk. The 24 recovery words rebuild the wallet and must be kept on paper, offline. If both the words and the password are lost, the coins cannot be recovered.
 - Transactions are public. Addresses and amounts are visible.
 - A young network with little mining power is easier to attack than a large one.
