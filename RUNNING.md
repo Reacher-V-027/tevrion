@@ -71,6 +71,7 @@ Balance and send talk to a running node:
     ./tevrion-wallet balance NODE_ADDRESS
     ./tevrion-wallet send NODE_ADDRESS TO_ADDRESS AMOUNT
 
+AMOUNT is in whole TEVR: for example, 10 sends 10 TEVR.
 NODE_ADDRESS is the host and port of a node, for example 127.0.0.1:9333 for your own node.
 
 ## 7. Phones
