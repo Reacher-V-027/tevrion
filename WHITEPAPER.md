@@ -107,7 +107,7 @@ Honest limits: the key file protection depends on the strength of the password a
 - Tevrion is experimental software. It cannot be guaranteed free of bugs or unbreakable.
 - A young network has little mining power. A miner with the majority of it could reorganize recent blocks, and this risk shrinks as more people mine.
 - Transactions are public. Addresses are pseudonyms, not anonymous, and there is no mixing feature.
-- Lost keys and lost passwords cannot be recovered by anyone.
+- If both the recovery words and the password are lost, nobody can recover the coins.
 - Phone mining speed has not been measured yet.
 - Argon2id memory settings and the starting difficulty may be tuned on the test network before launch. The monetary rules will not change.
 - Tevrion makes no promise of price or profit. Laws differ between countries, and everyone is responsible for following the law where they live.
