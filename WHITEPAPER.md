@@ -91,7 +91,7 @@ The chain is saved append-only. After a crash, a damaged tail is repaired and th
 
 The private key is created and kept on the user's own device. There is no server and no account. The key file is encrypted with a password using Argon2id (64 MiB, 3 passes) and ChaCha20-Poly1305, with a random salt and nonce for every file. A wrong password is refused and reveals nothing. This is covered by automated tests.
 
-Honest limits: the protection depends on the strength of the password, there is no recovery if the key or password is lost, and the encryption protects the file at rest only, not a device that is already infected.
+Honest limits: the key file protection depends on the strength of the password and covers the file at rest only, not a device that is already infected. The 24 recovery words rebuild the wallet, so whoever sees them controls the coins. If both the words and the password are lost, the coins cannot be recovered.
 
 ## 7. Testing
 
