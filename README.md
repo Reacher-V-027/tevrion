@@ -48,15 +48,14 @@ go run ./cmd/node -data chain.jsonl -miner YOUR_ADDRESS -threads 2
 ```
 
 Flags: `-data` chain file, `-listen` address to listen on (default 127.0.0.1:9333), `-peer` node to sync from, `-miner` address that receives rewards (empty means do not mine), `-threads` mining threads (each uses about 64 MiB).
+## Wallet
+
+```bash
 go run ./cmd/wallet new
 go run ./cmd/wallet restore
 go run ./cmd/wallet address
 go run ./cmd/wallet balance NODE_ADDRESS
 go run ./cmd/wallet send NODE_ADDRESS TO_ADDRESS AMOUNT
-go run ./cmd/wallet address
-go run ./cmd/wallet balance NODE_ADDRESS
-go run ./cmd/wallet send NODE_ADDRESS TO_ADDRESS AMOUNT
-```
 
 The key file path is set with the TEVRION_KEY environment variable. The command "new" shows 24 recovery words once. Write them on paper and keep them offline. They rebuild the wallet on any device with "restore". Anyone who sees the words controls the coins. If both the words and the password are lost, the coins cannot be recovered.
 
