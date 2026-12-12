@@ -28,11 +28,12 @@ Show your address:
     ./tevrion-wallet address
 
 Warnings:
-- Nobody can recover a lost key file or a lost password.
-- Never send your key file or password to anyone.
+- Write the 24 recovery words on paper when they are shown. Never type them online or send them to anyone.
+- Anyone who has the words controls the coins.
+- If you lose the key file or the password, "./tevrion-wallet restore" rebuilds the wallet from the words. If you lose the words and the password, nobody can recover the coins.
 - Back up the key file somewhere safe.
 
-If you have an old unencrypted key file, `./tevrion-wallet protect` encrypts it with a password.
+To rebuild a wallet on a new device, run `./tevrion-wallet restore` and enter the 24 words.
 
 ## 4. Run a node
 
