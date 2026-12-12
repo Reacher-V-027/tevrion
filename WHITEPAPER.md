@@ -108,7 +108,7 @@ Honest limits: the key file protection depends on the strength of the password a
 - A young network has little mining power. A miner with the majority of it could reorganize recent blocks, and this risk shrinks as more people mine.
 - Transactions are public. Addresses are pseudonyms, not anonymous, and there is no mixing feature.
 - If both the recovery words and the password are lost, nobody can recover the coins.
-- Phone mining speed has not been measured yet.
+- Phone mining was measured on one old Android phone only: about 1.6 seconds per Argon2id attempt, roughly 15 times slower than one cloud CPU core (about 106 ms). Other devices will differ.
 - Argon2id memory settings and the starting difficulty may be tuned on the test network before launch. The monetary rules will not change.
 - Tevrion makes no promise of price or profit. Laws differ between countries, and everyone is responsible for following the law where they live.
 
