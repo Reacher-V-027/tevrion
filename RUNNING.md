@@ -36,6 +36,7 @@ Warnings:
 To rebuild a wallet on a new device, run `./tevrion-wallet restore` and enter the 24 words.
 
 To see your 24 words again, run `./tevrion-wallet words`. It asks for your password. Run it only where nobody can see your screen.
+
 ## 4. Run a node
 
     ./tevrion-node -peer PEER_ADDRESS -listen 0.0.0.0:9333
