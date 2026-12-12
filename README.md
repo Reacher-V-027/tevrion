@@ -60,6 +60,7 @@ go run ./cmd/wallet address
 go run ./cmd/wallet balance NODE_ADDRESS
 go run ./cmd/wallet send NODE_ADDRESS TO_ADDRESS AMOUNT
 ```
+AMOUNT is in whole TEVR: for example, 10 sends 10 TEVR.
 The key file path is set with the TEVRION_KEY environment variable. The command "new" shows 24 recovery words once. Write them on paper and keep them offline. They rebuild the wallet on any device with "restore". Anyone who sees the words controls the coins. If both the words and the password are lost, the coins cannot be recovered.
 
 Other wallet commands: "words" asks for your password and shows the 24 recovery words again, so you can check your paper backup (run it only where nobody can see your screen). "new --classic" creates a normal type 1 address instead of the quantum-resistant type 2 address, and "restore --classic" rebuilds a type 1 wallet from its words. "address --only" prints the address alone.
