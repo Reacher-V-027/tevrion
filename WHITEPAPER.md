@@ -25,11 +25,11 @@ Transactions are public. Addresses and amounts can be seen by everyone, while th
 
 1.2 What makes Tevrion different
 
-• Quantum protection is the wallet default, not an optional extra (Section 5.2).
-• The block format and transaction format carry version information, so cryptography can be upgraded by nodes installing a new version, without relaunching the network (Section 5.10).
-• The launch can be checked by anyone: the supply rules are in the code, the creator's address is public and locked by the rules, and the genesis block carries a news headline of launch day (Section 2).
-• Mining uses Argon2id with real memory per attempt (Section 4).
-• The project is open source and every claim in this paper is meant to be checked against the code.
+- Quantum protection is the wallet default, not an optional extra (Section 5.2).
+- The block format and transaction format carry version information, so cryptography can be upgraded by nodes installing a new version, without relaunching the network (Section 5.10).
+- The launch can be checked by anyone: the supply rules are in the code, the creator's address is public and locked by the rules, and the genesis block carries a news headline of launch day (Section 2).
+- Mining uses Argon2id with real memory per attempt (Section 4).
+- The project is open source and every claim in this paper is meant to be checked against the code.
 
 Tevrion does not claim to be the first or the only project with any single one of these properties. Section 9 compares it honestly with related projects.
 
@@ -39,12 +39,12 @@ Tevrion is experimental. The real network is not launched yet. A public test net
 
 2. Fair launch
 
-• No founder allocation, no premine, no private sale, and no hidden list of early holders.
-• Every coin is created as a block reward. The creator mines openly from the first block like any other miner.
-• The creator's mining address is published before launch. Coins that arrive at that address cannot be spent for about two years (about block 105,120 at the target pace). This is enforced by the consensus rules in the code, not by a promise, and anyone can verify it.
-• The lock covers that one address only. Anything sent to it by anyone is locked too, so nobody should send coins there.
-• The creator's address is a quantum-resistant (hybrid) address, so the locked coins are protected too.
-• The genesis block contains a news headline from launch day, which shows that no block was mined earlier.
+- No founder allocation, no premine, no private sale, and no hidden list of early holders.
+- Every coin is created as a block reward. The creator mines openly from the first block like any other miner.
+- The creator's mining address is published before launch. Coins that arrive at that address cannot be spent for about two years (about block 105,120 at the target pace). This is enforced by the consensus rules in the code, not by a promise, and anyone can verify it.
+- The lock covers that one address only. Anything sent to it by anyone is locked too, so nobody should send coins there.
+- The creator's address is a quantum-resistant (hybrid) address, so the locked coins are protected too.
+- The genesis block contains a news headline from launch day, which shows that no block was mined earlier.
 
 Launch statement: No founder allocation. No secret list. No promises.
 
@@ -128,12 +128,12 @@ How to use: wallet new (type 2 by default) or wallet new --classic.
 
 5.3 Transactions
 
-• Every transaction is signed by the sender, and nodes verify the signature themselves.
-• The network identifier (chain ID) is part of the signed data, so a transaction made for one network cannot be replayed on another.
-• Each account has a nonce, so the same transaction can never be applied twice.
-• The sender pays amount plus fee. Amount and balance checks guard against overflow.
-• The maximum transaction size is 8 KB. A hybrid (type 2) transaction is about 5.5 KB, so it fits.
-• Each block commits to its transactions with a Merkle root.
+- Every transaction is signed by the sender, and nodes verify the signature themselves.
+- The network identifier (chain ID) is part of the signed data, so a transaction made for one network cannot be replayed on another.
+- Each account has a nonce, so the same transaction can never be applied twice.
+- The sender pays amount plus fee. Amount and balance checks guard against overflow.
+- The maximum transaction size is 8 KB. A hybrid (type 2) transaction is about 5.5 KB, so it fits.
+- Each block commits to its transactions with a Merkle root.
 
 Merkle hardening: leaves and inner nodes carry different labels, and when a level has an odd number of elements the last one is carried up instead of duplicated. This closes the known trick where two different lists of transactions could give the same root.
 Test: four dedicated Merkle tests plus tests for the byte limits.
@@ -162,12 +162,12 @@ Test: automated tests for the depth limit, the cheap depth check before any heav
 
 5.7 Protection against attacks on nodes
 
-• Cheap checks run before the expensive Argon2id check, so invalid data is rejected cheaply.
-• Only 2 Argon2id verifications run at the same time, so a node cannot be exhausted by a flood of blocks.
-• Limits on message size, connection time, number of peers (32) and connections (64), and on blocks per minute from one peer.
-• Peers that send invalid blocks or flood the node are scored and banned for one hour. A block that is merely early because of a clock difference does not cause a ban.
-• The transaction pool is limited (1,000 transactions, 16 per sender) and keeps the highest fees. Each transaction is checked for signature, nonce, and balance before it enters the pool.
-• Replies are limited to a total size budget, and no reply can exceed it.
+- Cheap checks run before the expensive Argon2id check, so invalid data is rejected cheaply.
+- Only 2 Argon2id verifications run at the same time, so a node cannot be exhausted by a flood of blocks.
+- Limits on message size, connection time, number of peers (32) and connections (64), and on blocks per minute from one peer.
+- Peers that send invalid blocks or flood the node are scored and banned for one hour. A block that is merely early because of a clock difference does not cause a ban.
+- The transaction pool is limited (1,000 transactions, 16 per sender) and keeps the highest fees. Each transaction is checked for signature, nonce, and balance before it enters the pool.
+- Replies are limited to a total size budget, and no reply can exceed it.
 
 Test: automated tests for malformed messages, fuzz and edge cases, peer banning, the pool limits, and fee ordering.
 
@@ -175,13 +175,13 @@ Test: automated tests for malformed messages, fuzz and edge cases, peer banning,
 
 A node needs honest neighbours. An attacker who surrounds a node with its own fake peers can show it a false chain. Tevrion limits this:
 
-• Each node keeps an address book saved to a file, with two tables: tried addresses (we connected and synced ourselves) and new addresses (only heard of).
-• An announced address must match the sender's own host and is probed before it is kept.
-• Only public IP addresses are shared, and only addresses a node connected to itself are passed on.
-• Limits per source and per address group (a /24 range for IPv4, a /48 range for IPv6), so one attacker with many addresses in one place cannot fill the book.
-• Old good addresses are never pushed out by new ones.
-• Each round a node syncs with its seeds (several seeds are allowed, up to 8) plus 3 random addresses from the book, never two from the same group in one round.
-• A node may announce its own address with the -public option.
+- Each node keeps an address book saved to a file, with two tables: tried addresses (we connected and synced ourselves) and new addresses (only heard of).
+- An announced address must match the sender's own host and is probed before it is kept.
+- Only public IP addresses are shared, and only addresses a node connected to itself are passed on.
+- Limits per source and per address group (a /24 range for IPv4, a /48 range for IPv6), so one attacker with many addresses in one place cannot fill the book.
+- Old good addresses are never pushed out by new ones.
+- Each round a node syncs with its seeds (several seeds are allowed, up to 8) plus 3 random addresses from the book, never two from the same group in one round.
+- A node may announce its own address with the -public option.
 
 Benefit: a new node finds many peers from one seed, and no single seed is a point of control.
 Honest limit: no design removes eclipse risk completely. A node with only one honest connection is only as safe as that connection.
@@ -227,12 +227,12 @@ Every package has automated tests, including edge cases and malformed data, chai
 
 7.2 Live tests
 
-• Two nodes synchronized, and a node with less work moved to the heavier chain.
-• Mining with strong Argon2id on a local node: 4 blocks mined and saved in about 3 minutes using 2 threads.
-• Wallet sends: balance, sending with nonce handling across blocks, fee paid to the miner, and a new miner's balance staying zero until maturity. Sends worked from type 2 to type 1, type 2 to type 2, and type 1 to type 2, each in the next block.
-• 24-word wallet: create, restore, same address.
-• Key encryption: right password accepted, wrong password refused.
-• Peer exchange: announce, verify, keep, and pass on (Section 5.8).
+- Two nodes synchronized, and a node with less work moved to the heavier chain.
+- Mining with strong Argon2id on a local node: 4 blocks mined and saved in about 3 minutes using 2 threads.
+- Wallet sends: balance, sending with nonce handling across blocks, fee paid to the miner, and a new miner's balance staying zero until maturity. Sends worked from type 2 to type 1, type 2 to type 2, and type 1 to type 2, each in the next block.
+- 24-word wallet: create, restore, same address.
+- Key encryption: right password accepted, wrong password refused.
+- Peer exchange: announce, verify, keep, and pass on (Section 5.8).
 
 7.3 Phone test
 
@@ -242,19 +242,19 @@ One old Android phone mined blocks at a reduced test difficulty and a second nod
 
 Finding problems and saying so is part of the method. Found by our own review and live tests, then fixed and re-tested:
 
-• The strict block-time rule allowed a stall attack (Section 5.5). Fixed with the median rule.
-• An honest peer on another fork could have been banned for a wrong-difficulty error, because the checks ran in the wrong order. The link to the previous block is now checked first.
-• A node could ban a peer only because its block time looked early (a clock difference). That error no longer causes a ban.
-• The miner address option was not validated at start. A live test showed it, and the node now refuses an invalid address.
-• Fee ordering could break the nonce order of one sender. Miners now order by fee while keeping each sender's order.
-• A vulnerability scan found a memory-use issue in the Go standard library JSON decoder that our code could reach. The required Go version was raised to the fixed release.
+- The strict block-time rule allowed a stall attack (Section 5.5). Fixed with the median rule.
+- An honest peer on another fork could have been banned for a wrong-difficulty error, because the checks ran in the wrong order. The link to the previous block is now checked first.
+- A node could ban a peer only because its block time looked early (a clock difference). That error no longer causes a ban.
+- The miner address option was not validated at start. A live test showed it, and the node now refuses an invalid address.
+- Fee ordering could break the nonce order of one sender. Miners now order by fee while keeping each sender's order.
+- A vulnerability scan found a memory-use issue in the Go standard library JSON decoder that our code could reach. The required Go version was raised to the fixed release.
 
 7.5 Code health
 
-• Dependencies are pinned by go.mod and go.sum.
-• The vulnerability scanner (govulncheck) reports no known vulnerability in the code or in imported modules.
-• The code is formatted and checked with the standard tools (gofmt, go vet).
-• SECURITY.md describes how to report a problem privately.
+- Dependencies are pinned by go.mod and go.sum.
+- The vulnerability scanner (govulncheck) reports no known vulnerability in the code or in imported modules.
+- The code is formatted and checked with the standard tools (gofmt, go vet).
+- SECURITY.md describes how to report a problem privately.
 
 7.6 What is not tested
 
@@ -262,16 +262,16 @@ There has been no independent audit. The whole code base was reviewed file by fi
 
 8. Limits and risks
 
-• Tevrion is experimental software. It cannot be guaranteed free of bugs or unbreakable.
-• A young network has little mining power. A miner with the majority of it could reorganize recent blocks, and this risk shrinks as more people mine.
-• Argon2id reduces but does not remove the advantage of specialized hardware.
-• Transactions are public. Addresses are pseudonyms, not anonymous, and there is no mixing feature. Running a node can reveal your network address; hiding it is your responsibility (a VPN today, Tor support is planned).
-• Type 1 addresses are not quantum-resistant. Use type 2 for long-term holdings.
-• If both the recovery words and the password are lost, nobody can recover the coins.
-• Phone mining was measured on one old Android phone only: about 1.6 seconds per Argon2id attempt, roughly 15 times slower than one cloud CPU core (about 106 ms). Other devices will differ.
-• Argon2id memory settings and the starting difficulty may be tuned on the test network before launch. The monetary rules will not change.
-• If the network splits for longer than about a day, the two sides will not rejoin by themselves (Section 5.6).
-• Tevrion makes no promise of price or profit. Laws differ between countries, and everyone is responsible for following the law where they live.
+- Tevrion is experimental software. It cannot be guaranteed free of bugs or unbreakable.
+- A young network has little mining power. A miner with the majority of it could reorganize recent blocks, and this risk shrinks as more people mine.
+- Argon2id reduces but does not remove the advantage of specialized hardware.
+- Transactions are public. Addresses are pseudonyms, not anonymous, and there is no mixing feature. Running a node can reveal your network address; hiding it is your responsibility (a VPN today, Tor support is planned).
+- Type 1 addresses are not quantum-resistant. Use type 2 for long-term holdings.
+- If both the recovery words and the password are lost, nobody can recover the coins.
+- Phone mining was measured on one old Android phone only: about 1.6 seconds per Argon2id attempt, roughly 15 times slower than one cloud CPU core (about 106 ms). Other devices will differ.
+- Argon2id memory settings and the starting difficulty may be tuned on the test network before launch. The monetary rules will not change.
+- If the network splits for longer than about a day, the two sides will not rejoin by themselves (Section 5.6).
+- Tevrion makes no promise of price or profit. Laws differ between countries, and everyone is responsible for following the law where they live.
 
 9. Related projects
 
@@ -313,10 +313,10 @@ Option	Meaning
 
 Good to know:
 
-• A reward can be spent after 145 blocks.
-• By default a node listens only on your own computer. To accept incoming connections you need a reachable address; see RUNNING.md.
-• Phones: use Termux on Android, keep the screen awake with a wake lock, and allow Termux to run in the background in the battery settings. Expect slow mining and a warm phone. There is no iPhone version.
-• Never send your key file, your password or your 24 words to anyone, including the people who run Tevrion.
+- A reward can be spent after 145 blocks.
+- By default a node listens only on your own computer. To accept incoming connections you need a reachable address; see RUNNING.md.
+- Phones: use Termux on Android, keep the screen awake with a wake lock, and allow Termux to run in the background in the battery settings. Expect slow mining and a warm phone. There is no iPhone version.
+- Never send your key file, your password or your 24 words to anyone, including the people who run Tevrion.
 
 Appendix B. Parameters
 
